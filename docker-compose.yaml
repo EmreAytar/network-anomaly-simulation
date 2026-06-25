@@ -1,0 +1,77 @@
+networks:
+  sim_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.0.0/16
+
+# SERVICES
+services:
+  
+  # TARGET SYSTEM (IDS & AI MODEL) 
+  target_node:
+    build:
+      context: ./target_system
+      dockerfile: DockerFile
+    container_name: target_ids
+    networks:
+      - sim_network
+    volumes:
+      # Shared volume for PCAP and CSV files
+      - ./shared_data:/data
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    tty: true
+    ports:
+      - "8001:8001"
+      - "8002:8002"
+
+  # AI API 
+  control_api:
+    build:
+      context: ./control_api
+      dockerfile: DockerFile
+    container_name: ai_engine
+    networks:
+      - sim_network
+    volumes:
+      - ./shared_data:/data
+    ports:
+      - "8080:8080"
+
+  # UI
+  ui_dashboard:
+    build:
+      context: ./ui_dashboard
+      dockerfile: DockerFile
+    container_name: simulation_ui
+    networks:
+      - sim_network
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./shared_data:/data
+
+
+  # ATTACKER DEVICE
+  attacker_node:
+    build:
+      context: ./traffic_node
+      dockerfile: DockerFile
+    container_name: attacker_device
+    network_mode: "service:target_node"
+    volumes:
+      - ./shared_data:/data
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001"]
+
+  # BENIGN DEVICE 
+  benign_node:
+    build:
+      context: ./traffic_node
+      dockerfile: DockerFile
+    container_name: benign_device
+    network_mode: "service:target_node"
+    volumes:
+      - ./shared_data:/data
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8002"]

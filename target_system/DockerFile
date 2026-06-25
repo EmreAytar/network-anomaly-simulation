@@ -1,0 +1,17 @@
+FROM eclipse-temurin:11-jre-jammy
+
+# tshark kurulumunda interaktif soruyu engelle
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y \
+    python3 \
+    tshark \
+    libpcap-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY pipeline_manager.py /app/
+COPY CICFlowMeter-master /app/CICFlowMeter-master/
+
+CMD ["python3", "pipeline_manager.py"]

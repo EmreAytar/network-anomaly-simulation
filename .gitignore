@@ -1,0 +1,38 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+env.bak/
+venv.bak/
+
+# Environment variables
+.env
+
+# Docker logs and outputs
+logs/
+shared_data/*
+!shared_data/.gitkeep
+
+# Ignore pcap and csv outputs if they appear anywhere
+*.pcap
+*.pcapng
+*.csv
+!*.csv.sample
+
+# Ignore IDE files
+.vscode/
+.idea/
+.DS_Store
+
+# Pytest
+.pytest_cache/
+
+# CICFlowMeter source and binaries
+target_system/CICFlowMeter-master/
+
+# Machine Learning Models
+*.pkl
